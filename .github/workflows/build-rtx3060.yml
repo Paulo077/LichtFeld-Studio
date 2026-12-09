@@ -21,7 +21,6 @@ jobs:
         uses: Jimver/cuda-toolkit@v0.2.21
         with:
           cuda: '12.8.0'
-          sub-packages: '["nvcc", "cudart", "nvrtc", "nvrtc_dev", "nvtx", "thrust", "cublas", "cublas_dev", "curand", "curand_dev", "cusolver", "cusolver_dev", "cusparse", "cusparse_dev", "nvjpeg", "nvjpeg_dev"]'
 
       - name: Environnement MSVC (x64)
         uses: ilammy/msvc-dev-cmd@v1
@@ -52,7 +51,7 @@ jobs:
 
       - name: Compiler
         shell: cmd
-        run: cmake --build --preset windows-release
+        run: cmake --build --preset windows-release -- -k 0
 
       - name: Empaqueter
         shell: cmd
