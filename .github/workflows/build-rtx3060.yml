@@ -5,11 +5,12 @@ on:
 
 env:
   VCPKG_ROOT: C:\vcpkg
+  VCPKG_DEFAULT_BINARY_CACHE: D:\vcpkg-binary-cache
 
 jobs:
   build-windows:
     runs-on: windows-2022
-    timeout-minutes: 300
+    timeout-minutes: 345
     steps:
       - name: Cloner le dépôt
         uses: actions/checkout@v4
@@ -20,16 +21,34 @@ jobs:
         uses: Jimver/cuda-toolkit@v0.2.21
         with:
           cuda: '12.8.0'
-          sub-packages: '["nvcc", "cudart", "nvrtc", "nvrtc_dev", "nvtx", "thrust", "cublas", "cublas_dev", "curand", "curand_dev", "cusolver", "cusolver_dev", "cusparse", "cusparse_dev"]'
+          sub-packages: '["nvcc", "cudart", "nvrtc", "nvrtc_dev", "nvtx", "thrust", "cublas", "cublas_dev", "curand", "curand_dev", "cusolver", "cusolver_dev", "cusparse", "cusparse_dev", "nvjpeg", "nvjpeg_dev"]'
 
       - name: Environnement MSVC (x64)
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
 
+      - name: Préparer le cache vcpkg
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+
+      - name: Restaurer le cache vcpkg
+        uses: actions/cache/restore@v4
+        with:
+          path: D:\vcpkg-binary-cache
+          key: vcpkg-bin-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: vcpkg-bin-${{ runner.os }}-
+
       - name: Configurer CMake (portable, SM 86)
         shell: cmd
         run: cmake --preset windows-release -DBUILD_PORTABLE=ON -DBUILD_CUDA_MIN_SM=86 -DCMAKE_INSTALL_BINDIR=bin -DCMAKE_INSTALL_PREFIX=dist
+
+      - name: Sauvegarder le cache vcpkg
+        if: always() && !cancelled()
+        uses: actions/cache/save@v4
+        with:
+          path: D:\vcpkg-binary-cache
+          key: vcpkg-bin-${{ runner.os }}-${{ github.run_id }}
 
       - name: Compiler
         shell: cmd
