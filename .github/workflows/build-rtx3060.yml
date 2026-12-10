@@ -2,6 +2,12 @@ name: Build LichtFeld Studio (RTX 3060)
 
 on:
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Version officielle à compiler (tag stable ou branche, ex. v0.5.4.3 ou master)'
+        required: true
+        default: 'v0.5.4.3'
+        type: string
 
 env:
   VCPKG_ROOT: C:\vcpkg
@@ -15,6 +21,8 @@ jobs:
       - name: Cloner le dépôt
         uses: actions/checkout@v4
         with:
+          repository: MrNeRF/LichtFeld-Studio
+          ref: ${{ inputs.ref }}
           submodules: recursive
 
       - name: Installer CUDA 12.8
@@ -40,7 +48,7 @@ jobs:
 
       - name: Configurer CMake (portable, SM 86)
         shell: cmd
-        run: cmake --preset windows-release -DBUILD_PORTABLE=ON -DBUILD_PYTHON_STUBS=OFF -DBUILD_CUDA_MIN_SM=86 -DCMAKE_INSTALL_BINDIR=bin -DCMAKE_INSTALL_PREFIX=dist
+        run: cmake --preset windows-release -B b -DBUILD_PORTABLE=ON -DBUILD_PYTHON_STUBS=OFF -DBUILD_CUDA_MIN_SM=86 -DCMAKE_INSTALL_BINDIR=bin -DCMAKE_INSTALL_PREFIX=dist
 
       - name: Sauvegarder le cache vcpkg
         if: always() && !cancelled()
@@ -51,11 +59,11 @@ jobs:
 
       - name: Compiler
         shell: cmd
-        run: cmake --build --preset windows-release -- -k 0
+        run: cmake --build b -- -k 0
 
       - name: Empaqueter
         shell: cmd
-        run: cmake --install build-windows-release
+        run: cmake --install b
 
       - name: Publier le logiciel compilé
         uses: actions/upload-artifact@v4
