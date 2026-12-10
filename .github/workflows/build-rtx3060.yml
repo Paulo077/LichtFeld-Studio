@@ -40,7 +40,7 @@ jobs:
 
       - name: Configurer CMake (portable, SM 86)
         shell: cmd
-        run: cmake --preset windows-release -DBUILD_PORTABLE=ON -DBUILD_CUDA_MIN_SM=86 -DCMAKE_INSTALL_BINDIR=bin -DCMAKE_INSTALL_PREFIX=dist
+        run: cmake --preset windows-release -DBUILD_PORTABLE=ON -DBUILD_PYTHON_STUBS=OFF -DBUILD_CUDA_MIN_SM=86 -DCMAKE_INSTALL_BINDIR=bin -DCMAKE_INSTALL_PREFIX=dist
 
       - name: Sauvegarder le cache vcpkg
         if: always() && !cancelled()
